@@ -82,6 +82,17 @@ class BinderClientOfGmsCore2Gca(val ctx: Context) : IClientOfGmsCore2Gca.Stub() 
             return
         }
 
+        val callingPkgs = ctx.packageManager.getPackagesForUid(Binder.getCallingUid())
+        if (callingPkgs.isNullOrEmpty() || callingPkgs.none { pkg ->
+                    try {
+                        ctx.packageManager.canPackageQuery(pkg, PackageId.GMS_CORE_NAME)
+                    } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
+                        false
+                    }
+                }) {
+            return
+        }
+
         if (isGoogleIdCredentialProviderEnabled(ctx)) {
             return
         }

@@ -200,6 +200,15 @@ object BinderGms2Gca : IGms2Gca.Stub() {
 
     override fun raisePackageToForeground(targetPkg: String, durationMs: Long, reason: String?, reasonCode: Int,
                                           serviceClassName: String?) {
+        val pm = App.ctx().packageManager
+        val canQuery = try {
+            pm.canPackageQuery(PackageId.GMS_CORE_NAME, targetPkg)
+        } catch (e: PackageManager.NameNotFoundException) {
+            false
+        }
+        if (!canQuery) {
+            return
+        }
         TempServiceBinding.create(targetPkg, durationMs, reason, reasonCode, serviceClassName)
     }
 
